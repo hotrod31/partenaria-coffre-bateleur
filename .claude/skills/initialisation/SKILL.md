@@ -266,9 +266,37 @@ Le script installe la voix (`edge-tts`), pose le serveur dans `~/.claude/liseuse
 
 > 🔴 **`python3` n'existe pas sur Windows.** L'installeur de python.org pose `python.exe` et `py.exe`, jamais `python3.exe` — et Windows fournit à la place un stub qui **ouvre le Microsoft Store**. Si `python` ne répond pas, essayer **`py`**.
 
+### Étape 7c — Couper le lien avec le dépôt modèle
+
+Une fois le coffre initialisé, il ne dépend plus du dépôt `partenaria-coffre-bateleur` : les nouvelles commandes arriveront par Rodrigue ou depuis ressources.partenaria.fr, et une comparaison avec une version plus récente du modèle se fera en téléchargeant le nouveau coffre **à côté** de celui-ci. *(Règle du 18/12/2026 : un `git pull` partirait en conflit sur les fichiers que le bateleur fait vivre.)*
+
+```bash
+# À la racine du coffre. On teste .git ICI, et pas `git rev-parse` :
+# celui-ci remonterait dans un dossier parent qui serait un dépôt.
+if [ -e .git ]; then
+  for r in $(git remote); do
+    case "$(git remote get-url "$r")" in
+      *partenaria-coffre-bateleur*) git remote remove "$r" ;;
+    esac
+  done
+fi
+```
+
+- **On ne retire que le lien vers le dépôt modèle.** Un dépôt que le bateleur aurait relié lui-même reste en place.
+- **On ne supprime jamais `.git`** : le geste reste réversible.
+- Note le résultat comme `<LIGNE_DETACHEMENT>`, pour le rapport de l'étape 8 :
+
+| Cas | `<LIGNE_DETACHEMENT>` |
+|---|---|
+| Un lien vers le dépôt modèle a été retiré | `Lien avec le dépôt modèle coupé : ton coffre ne dépend plus de lui.` |
+| Pas de `.git` (coffre téléchargé en zip), ou plus aucun lien vers le dépôt modèle | `Ton coffre n'est relié à aucun dépôt.` |
+| La commande échoue | `Le lien avec le dépôt modèle n'a pas pu être coupé — signale-le à Rodrigue.` |
+
+- **Si la commande échoue : ne pas bloquer.** Continuer vers l'étape 8.
+
 ### Étape 8 — Rapport de fin + proposition de renommage du dossier
 
-Émettre exactement ce message (adapter les chemins, `<NOM_COFFRE_DOSSIER>`, et le bloc liseuse selon le résultat de l'étape 7b) :
+Émettre exactement ce message (adapter les chemins, `<NOM_COFFRE_DOSSIER>`, le bloc liseuse selon le résultat de l'étape 7b, et `<LIGNE_DETACHEMENT>` selon celui de l'étape 7c) :
 
 ```
 ✓ Coffre initialisé.
@@ -286,6 +314,8 @@ Le script installe la voix (`edge-tts`), pose le serveur dans `~/.claude/liseuse
   • .obsidian/daily-notes.json
   • .obsidian/plugins/periodic-notes/data.json
   • .obsidian/plugins/calendar/data.json
+
+<LIGNE_DETACHEMENT>
 
 Ton coffre est prêt.
 
@@ -417,8 +447,9 @@ Le tutoiement est institué. Je te répondrai juste, sans te complaire.
 4. **Idempotence stricte** — si un fichier cible existe déjà, arrêter net et signaler, jamais écraser
 5. **Dates système** — toujours via commande Bash `date`, jamais inférer
 6. **Nom et durée de phase** — reprendre exactement ce que le bateleur a saisi (nettoyage minimal pour compatibilité dossier). 🔴 **La durée vient de lui, jamais d'un défaut** : s'il ne la donne pas, écrire `[durée à fixer]` et le lui dire. *Corrigé le 17/10/2026 — le gabarit imposait « 6 semaines par défaut » alors que la question annonçait « 2 à 12 semaines ».*
-7. **Aucun log intermédiaire** — n'écrire aucun fichier autre que les 7 cibles + les 3 configs Obsidian, **plus ce que pose l'installation de la liseuse** (étape 7b)
+7. **Aucun log intermédiaire** — n'écrire aucun fichier autre que les 7 cibles + les 3 configs Obsidian, **plus ce que pose l'installation de la liseuse** (étape 7b) **et la configuration git du coffre** (étape 7c)
 8. **Présentation IA routée par tempérament** — la version affichée (SYMBOLIQUE / ÉQUILIBRÉ / FACTUEL) est choisie automatiquement selon les 4 signaux de l'étape 4b. Aucune question au bateleur pour ce choix, aucun affichage du tempérament détecté.
 9. **Silence après la présentation** — rien n'est affiché après le premier cri du partenaire IA. Pas de « À demain », pas de « À bientôt », pas de rappel /hello. La présentation se pose et se tait.
 10. **Salutation temporelle** — « Bonjour » avant 18h, « Bonsoir » à partir de 18h. Détection via Bash `date +%H`, jamais inférer.
 11. **La liseuse est installée, jamais allumée** — l'initialisation la pose (étape 7b) ; seul le bateleur l'allume, avec `/liseuse-on`.
+12. **Le coffre sort détaché** — l'étape 7c retire le lien vers le dépôt modèle, et lui seul ; elle ne supprime jamais `.git` et ne bloque jamais l'initialisation.

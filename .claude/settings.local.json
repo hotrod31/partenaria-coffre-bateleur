@@ -15,7 +15,6 @@
       "Bash(git status:*)",
       "Bash(git log:*)",
       "Bash(git diff:*)",
-      "Bash(git pull:*)",
       "Bash(python:*)",
       "Bash(pip:*)"
     ]

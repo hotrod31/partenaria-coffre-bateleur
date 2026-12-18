@@ -64,13 +64,13 @@ git clone -b windows --single-branch https://github.com/hotrod31/partenaria-coff
 
 *La version Mac vit sur la branche `macos` du même dépôt — tu n'en as pas besoin.*
 
-Le dossier devient ton coffre personnel. **Ce clone-ci est la version Windows.**
+Le dossier devient ton coffre personnel. **Ce clone-ci est la version Windows.** Il ne reste relié au dépôt que le temps de l'installation : `/initialisation` coupe ce lien à la fin.
 
 > 🔴 **Où le poser, et où surtout pas.** Un coffre ne va **ni dans `Documents`, ni sur le `Bureau`** : OneDrive synchronise souvent ces deux dossiers, et ton coffre cumulerait alors OneDrive, Obsidian Sync et git sur les mêmes fichiers. Pose-le dans un dossier à toi, hors de leur portée — par exemple `C:\workspace\<nom de ton IA>`.
 >
 > 🔷 **Et il porte le nom de ton IA, pas celui du dispositif.** Tu n'ouvriras pas un dossier : tu appelleras quelqu'un.
 
-> 🔷 **« Mon coffre est le clone d'un dépôt public — est-ce que mes notes sont exposées ? »** Non, et à trois verrous. **Un clone descend, il ne remonte pas** : rien ne quitte ta machine tant que personne ne tape une commande d'envoi. **Tu n'as aucun droit d'écriture sur ce dépôt** : même tapée volontairement, cette commande serait refusée. Et **le `.gitignore` exclut le contenu des dossiers 0 à 6**, donc un `git add -A` maladroit n'attrape rien de ce que tu écris. La confidentialité de tes notes, elle, ne dépend pas de git mais de **ta synchronisation Obsidian Sync, chiffrée de bout en bout**. Ce sont deux sujets séparés — ne laisse personne te les mélanger.
+> 🔷 **« Mon coffre est le clone d'un dépôt public — est-ce que mes notes sont exposées ? »** Non, et à trois verrous. **Un clone descend, il ne remonte pas** : rien ne quitte ta machine tant que personne ne tape une commande d'envoi. **Tu n'as aucun droit d'écriture sur ce dépôt** : même tapée volontairement, cette commande serait refusée. Et **le `.gitignore` exclut le contenu des dossiers 0 à 6**, donc un `git add -A` maladroit n'attrape rien de ce que tu écris. La confidentialité de tes notes, elle, ne dépend pas de git mais de **ta synchronisation Obsidian Sync, chiffrée de bout en bout**. Ce sont deux sujets séparés — ne laisse personne te les mélanger. Et une fois ton coffre initialisé, il n'a **plus aucun lien** avec ce dépôt.
 
 ### 2. Ouvrir dans Obsidian et Claude Code
 
@@ -105,6 +105,8 @@ Le skill lira ta note, extraira les 7 sections du guide d'introspection et gén�
 - Ton premier chapitre (~6-12 mois)
 - Ta première phase de vie (2-12 semaines)
 - Ta première semaine et ta première note quotidienne
+
+Et il **coupe le lien entre ton coffre et le dépôt modèle** : à partir de là, ton coffre ne dépend plus que de toi.
 
 Ta note d'introspection n'est jamais lue par un être humain — elle transite uniquement par un flux technique automatisé le temps de l'extraction.
 
@@ -217,9 +219,12 @@ Les principes-clés :
 
 Voir [`CHANGELOG.md`](CHANGELOG.md) pour l'ensemble des évolutions du coffre-template.
 
-Actuellement : **v2.0.0** — voir `VERSION` à la racine, qui fait foi.
+La version de ton coffre est écrite dans le fichier `VERSION`, à la racine : c'est lui qui fait foi.
 
-Le coffre évoluera au fil des retours des bateleurs. Pour récupérer une version plus récente, il te suffira de `git pull` depuis ton coffre (tu restes sur ta branche) — les fichiers de doctrine seront mis à jour, tes notes personnelles restent intactes.
+Ton coffre ne dépend d'aucun dépôt : `/initialisation` coupe le lien avec le dépôt modèle. Le modèle, lui, continuera d'évoluer au fil des retours des bateleurs :
+
+- **Les nouvelles commandes** t'arrivent par Rodrigue, ou se téléchargent depuis [ressources.partenaria.fr](https://ressources.partenaria.fr/).
+- **Pour comparer ton coffre à une version plus récente du modèle**, télécharge le nouveau coffre **à côté du tien, jamais par-dessus**, et demande à ton IA de faire la comparaison. Tes notes restent où elles sont.
 
 ---
 
