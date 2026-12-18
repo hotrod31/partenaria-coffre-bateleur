@@ -9,6 +9,16 @@ Convention SemVer allégée : `vMAJOR.MINOR.PATCH`
 
 ---
 
+## v1.2.0 — 2026-12-18 — branche `main`
+
+**Cette branche n'est plus servie : son README renvoie vers `windows` et `macos`.**
+
+Le coffre vit depuis plusieurs versions sur deux branches, une par système. `main` restait pourtant la branche affichée par défaut sur la page du dépôt, et son README disait encore de cloner sans choisir de branche, puis de récupérer les mises à jour par `git pull` : qui le suivait récupérait un coffre périmé. Le README se réduit désormais à un renvoi vers les deux branches. Le reste de la branche est laissé tel quel, pour l'historique.
+
+> Depuis le 18/12/2026, un coffre initialisé n'a plus de lien avec ce dépôt : voir le `CHANGELOG.md` des branches `windows` (v2.3.0) et `macos` (v2.2.0).
+
+---
+
 ## v1.1.2 — 2026-10-20 — branche `main`
 
 **Tes notes ne peuvent plus partir dans un dépôt, même par maladresse. Et le `.env` que la doctrine promettait d'exclure l'est enfin.**
