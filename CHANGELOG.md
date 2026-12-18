@@ -9,6 +9,20 @@ Convention SemVer allégée : `vMAJOR.MINOR.PATCH`
 
 ---
 
+## v2.2.0 — 2026-12-18 — branche `macos`
+
+**Une fois initialisé, ton coffre n'a plus de lien avec le dépôt modèle.**
+
+Jusqu'ici, la documentation te disait de récupérer les nouvelles versions par `git pull`. Or un coffre vivant modifie des fichiers que le modèle suit aussi (réglages `.obsidian/`, `3 PROJETS/PROJETS.md`, …) : chaque `git pull` serait parti en conflit sur ton propre contenu. Le coffre se détache donc du dépôt à la fin de l'initialisation.
+
+- **`/initialisation`** — nouvelle **étape 7c** : elle retire le lien vers le dépôt `partenaria-coffre-bateleur`, et **lui seul** — un dépôt que tu aurais relié toi-même n'est pas touché. Le dossier `.git` reste en place : le geste est réversible. Sur un coffre téléchargé en zip, ou déjà détaché, elle ne fait rien ; si elle échoue, l'initialisation continue et le rapport te dit de prévenir Rodrigue.
+- **`README.md`** — plus de `git pull`. Les nouvelles commandes t'arrivent par Rodrigue ou depuis ressources.partenaria.fr ; pour comparer ton coffre à une version plus récente du modèle, tu télécharges le nouveau coffre **à côté du tien**, et ton IA fait la comparaison. Le numéro de version écrit à la main dans le README disparaît : `VERSION` fait foi.
+- **`.claude/settings.local.json`** — `git pull` n'est plus pré-autorisé.
+
+> **Si ton coffre est déjà initialisé** : Rodrigue coupe le lien avec toi, ou te donne la consigne à passer à ton IA.
+
+---
+
 ## v2.1.0 — 2026-12-18 — branche `macos`
 
 **La voix du coffre passe par la liseuse, installée d'office et éteinte.**
@@ -20,7 +34,7 @@ L'ancien mode vocal Piper — quatre commandes `/vocal-*`, trois voix locales �
 - 🔴 **Tant que la liseuse est allumée, le texte lu part chez Microsoft** pour devenir une voix — là où Piper restait sur ta machine. Elle est donc **éteinte par défaut**, et rien ne l'allume à ta place. Avant un sujet confidentiel : `/liseuse-off`.
 - Retirés : `.claude/hooks/` en entier et le hook `Stop` de `.claude/settings.local.json`. Le crochet de la liseuse vit dans `~/.claude/settings.json`, hors du coffre.
 
-> **Si ton coffre a déjà la voix Piper** : le `git pull` retire les commandes et les scripts. Les modèles déjà téléchargés (`.claude/hooks/piper/voices/*.onnx`, ~60 Mo chacun) ne sont pas suivis par git et restent sur le disque : tu peux supprimer le dossier `.claude/hooks/`. Puis tape `/liseuse-mac`.
+> **Si ton coffre a déjà la voix Piper** : la mise à jour retire les commandes et les scripts. Les modèles déjà téléchargés (`.claude/hooks/piper/voices/*.onnx`, ~60 Mo chacun) ne sont pas suivis par git et restent sur le disque : tu peux supprimer le dossier `.claude/hooks/`. Puis tape `/liseuse-mac`.
 
 ---
 

@@ -40,7 +40,7 @@ introspection*.docx
 
 # Liseuse — les deux commandes que /liseuse-mac écrit pour CE poste.
 # Elles portent le chemin du Python de la machine : versionnées, elles
-# seraient fausses sur toutes les autres, et en conflit au premier git pull.
+# seraient fausses sur toutes les autres machines.
 .claude/skills/liseuse-on/
 .claude/skills/liseuse-off/
 
@@ -55,7 +55,7 @@ introspection*.docx
 #
 # Rappel qui compte : .gitignore n'a AUCUN effet sur un fichier
 # deja suivi par git. Les fichiers de doctrine restent donc suivis
-# et continuent d'arriver par `git pull`. Pour ajouter un NOUVEAU
+# dans le modele. Pour ajouter un NOUVEAU
 # fichier de doctrine dans ces dossiers cote template, il faut
 # l'ajouter ici en exception, ou faire `git add -f <chemin>`.
 
