@@ -23,9 +23,9 @@ Un vault Obsidian structuré selon l'architecture **IAPCRA** — la dualité **I
 - **Intériorité** (dossiers `1 ALIGNEMENT/` et `2 CONNAISSANCES/`) — ta conscience, tes valeurs, la maturation de tes idées
 - **Extériorité** (dossiers `3 PROJETS/` et `4 CASQUETTES/`) — ton action dans le monde, tes engagements, tes rôles
 
-Le coffre embarque **21 commandes** (des skills Claude Code) qui accompagnent ton quotidien : ouverture de session, clôtures intra-journalières, bilans, création de projets, questionnement, clôture de journée, plus 4 commandes de bascule vocale. Une commande initiale, `/initialisation`, déploie ton squelette de coffre à partir de ta note d'introspection intime.
+Le coffre embarque **19 commandes** (des skills Claude Code) qui accompagnent ton quotidien : ouverture de session, clôtures intra-journalières, bilans, création de projets, questionnement, clôture de journée, plus **la liseuse**, qui lit ses réponses à voix haute quand tu l'allumes (`/liseuse-mac`, puis `/liseuse-on` et `/liseuse-off` une fois installée). Une commande initiale, `/initialisation`, déploie ton squelette de coffre à partir de ta note d'introspection intime.
 
-À l'initialisation, un **partenaire IA vocal** t'accueille avec sa voix — **celle que tu auras choisie**, parmi les trois installées avec le coffre. Ta première commande à apprendre est `/vocal-stop` — le silence est ton droit absolu.
+La liseuse s'installe avec le coffre, à `/initialisation`, et reste éteinte. Tape `/liseuse-on` pour que ton partenaire te lise ses réponses, `/liseuse-off` pour le faire taire.
 
 ---
 
@@ -40,8 +40,7 @@ Avant de cloner ce coffre, assure-toi d'avoir installé :
 Optionnel mais recommandé pour `/initialisation` avec un fichier .docx :
 - **markitdown** (`pip3 install --user markitdown`) — conversion .docx → markdown
 
-Optionnel mais recommandé pour l'**expérience vocale** (le partenaire IA te lit ses réponses à voix haute) :
-- **Piper TTS** (`pip3 install --user piper-tts sounddevice`) — synthèse vocale locale, souveraine, gratuite, 100% offline. Trois voix françaises disponibles : Jessica (féminine chaleureuse), Pierre (masculine), Siwis (féminine neutre). Modèles téléchargés automatiquement à la demande (~63 MB par modèle).
+Pour la **liseuse** (lecture à voix haute) : Python 3 suffit, le reste s'installe tout seul à `/initialisation` — ou plus tard par `/liseuse-mac`.
 
 ---
 
@@ -117,7 +116,7 @@ Il consolide toutes les sessions du jour, alimente les traces long terme, tient 
 
 ---
 
-## Les 21 commandes à ta disposition
+## Les commandes à ta disposition
 
 ### Onboarding et session
 
@@ -168,14 +167,15 @@ Il consolide toutes les sessions du jour, alimente les traces long terme, tient 
 | `/markdown <fichier>` | Convertit un document (docx, pdf, pptx, xlsx, html) en note markdown |
 | `/connect-mcp` | Installe un MCP (Firecrawl, Playwright, etc.) sur ta config |
 
-### Mode vocal (Piper local, souverain)
+### Lecture à voix haute — la liseuse
 
 | Commande | Rôle |
 |----------|------|
-| `/vocal-stop` | **La première commande à connaître.** Désactive le mode vocal (silence immédiat, arrête toute lecture en cours). |
-| `/vocal-jessica` | Bascule sur la voix Jessica (féminine chaleureuse). |
-| `/vocal-pierre` | Bascule sur la voix Pierre (masculine, même modèle UPMC que Jessica). |
-| `/vocal-siwis` | Bascule sur la voix Siwis (féminine neutre, modèle Siwis distinct). |
+| `/liseuse-on` | Allume la liseuse et ouvre sa page dans ton navigateur. Voix Vivienne ou Henri. |
+| `/liseuse-off` | L'éteint : plus rien n'est lu, plus rien n'est envoyé. |
+| `/liseuse-mac` | Dit si elle est allumée, et répare l'installation si besoin. |
+
+⚠️ **Tant que la liseuse est allumée, le texte lu part chez Microsoft** pour être transformé en voix. Avant un sujet confidentiel, tape `/liseuse-off`.
 
 ---
 
@@ -196,7 +196,7 @@ Les principes-clés :
 
 Voir [`CHANGELOG.md`](CHANGELOG.md) pour l'ensemble des évolutions du coffre-template.
 
-Actuellement : **v2.0.0** — voir `VERSION` à la racine, qui fait foi.
+Actuellement : **v2.1.0** — voir `VERSION` à la racine, qui fait foi.
 
 Le coffre évoluera au fil des retours des bateleurs. Pour récupérer une version plus récente, il te suffira de `git pull` depuis ton coffre (tu restes sur ta branche) — les fichiers de doctrine seront mis à jour, tes notes personnelles restent intactes.
 

@@ -363,27 +363,25 @@ Tâches et todos reçus → weekly note active (`YYYY-WXX/YYYY-WXX.md`).
 
 ---
 
-## Mode vocal (Piper local, souverain)
+## Lecture à voix haute — la liseuse
 
-Le coffre embarque un système de synthèse vocale locale via **Piper** (open source MIT, 100 % hors ligne, aucun appel réseau). À l'initialisation, **c'est toi qui choisis ta voix** parmi les trois ci-dessous — on ne la déduit ni de ton nom, ni de ton prénom, ni de quoi que ce soit d'autre. Si tu ne choisis pas, Siwis est posée par défaut et on te le dit.
+Le coffre ne lit rien à voix haute par défaut. La voix passe par **la liseuse** : une petite page, sur ce poste, qui lit les réponses de Claude Code, et qui ne s'allume **que si l'utilisateur le demande**.
 
-Trois voix disponibles :
-- **Jessica** (`/vocal-jessica`) — féminine chaleureuse, modèle `fr_FR-upmc-medium` speaker 0
-- **Pierre** (`/vocal-pierre`) — masculine, même modèle UPMC speaker 1
-- **Siwis** (`/vocal-siwis`) — féminine neutre, modèle `fr_FR-siwis-medium` mono-speaker
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `/liseuse-on` | allume la liseuse et ouvre sa page dans le navigateur |
+| `/liseuse-off` | l'éteint : plus rien n'est lu, plus rien n'est envoyé |
+| `/liseuse-mac` | dit si elle est allumée, et répare l'installation si besoin |
 
-**Le silence est un droit absolu.** À tout moment : `/vocal-stop` désactive le mode vocal et tue toute lecture en cours. Aucun blocage possible.
+Deux voix au choix dans la page : **Vivienne** (féminine) et **Henri** (masculin). Pause, relecture, vitesse, et réécoute des conversations passées.
 
-**D'autres moteurs existent, et ils ne sont pas installés d'office :**
+🔴 **Tant que la liseuse est allumée, le texte de chaque réponse lue part chez Microsoft** pour devenir une voix. Le dire franchement. Avant un sujet confidentiel : `/liseuse-off`. **Ne jamais l'allumer de toi-même.**
 
-| | Ce qu'il apporte | Ce qu'il coûte |
-| --- | --- | --- |
-| **Edge** | des voix plus naturelles, gratuites | **chaque texte lu part chez Microsoft** pour être synthétisé. Dans un coffre d'introspection, c'est un choix à faire les yeux ouverts — jamais un réglage par défaut |
-| **Kyutai** | les voix les plus expressives, et elles tournent en local | lourd : il faut une machine taillée pour, et la lecture se fait attendre |
+Mécanisme : un crochet de fin de réponse dans `~/.claude/settings.json` (hors du coffre), qui ne fait rien quand la liseuse est éteinte. Le serveur, la page et le cache des voix vivent dans `~/.claude/liseuse/`.
 
-Ils s'installent à la demande, et le coffre te dit où part le texte avant de rien activer.
+La liseuse est installée par `/initialisation`, **éteinte**. Si elle manque ou ne répond plus, `/liseuse-mac` la répare.
 
-Mécanisme technique : un hook `Stop` dans `.claude/settings.local.json` déclenche `.claude/hooks/piper_tts.py` après chaque réponse Claude Code. Le script lit les flags `.claude/hooks/tts_enabled` et `.claude/hooks/tts_piper_voice` pour déterminer s'il doit lire et quelle voix utiliser. Les modèles `.onnx` sont téléchargés à la demande dans `.claude/hooks/piper/voices/` (~60 MB par modèle, non versionnés).
+*Depuis la v2.1.0 (18/12/2026) : l'ancien mode vocal Piper (`/vocal-*`) est retiré du coffre, remplacé par la liseuse.*
 
 ## Infrastructure technique
 

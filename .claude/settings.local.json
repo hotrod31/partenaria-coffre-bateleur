@@ -19,17 +19,5 @@
       "Bash(python3:*)",
       "Bash(pip3:*)"
     ]
-  },
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/piper_tts.py"
-          }
-        ]
-      }
-    ]
   }
 }

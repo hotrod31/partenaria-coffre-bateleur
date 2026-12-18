@@ -38,12 +38,11 @@ introspection*.pdf
 introspection*.docx
 *-introspection.*
 
-# TTS Piper — flags de session et modèles téléchargés à la demande
-.claude/hooks/tts_enabled
-.claude/hooks/tts_piper_voice
-.claude/hooks/piper_tts.lock
-.claude/hooks/piper/voices/*.onnx
-.claude/hooks/piper/voices/*.onnx.json
+# Liseuse — les deux commandes que /liseuse-mac écrit pour CE poste.
+# Elles portent le chemin du Python de la machine : versionnées, elles
+# seraient fausses sur toutes les autres, et en conflit au premier git pull.
+.claude/skills/liseuse-on/
+.claude/skills/liseuse-off/
 
 # =============================================================
 # Notes personnelles du bateleur — JAMAIS versionnees
