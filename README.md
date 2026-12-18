@@ -23,11 +23,10 @@ Un vault Obsidian structuré selon l'architecture **IAPCRA** — la dualité **I
 - **Intériorité** (dossiers `1 ALIGNEMENT/` et `2 CONNAISSANCES/`) — ta conscience, tes valeurs, la maturation de tes idées
 - **Extériorité** (dossiers `3 PROJETS/` et `4 CASQUETTES/`) — ton action dans le monde, tes engagements, tes rôles
 
-Le coffre embarque **29 commandes** (des skills Claude Code) qui accompagnent ton quotidien : ouverture de session, clôtures intra-journalières, bilans, création de projets, questionnement, clôture de journée, plus **10 commandes de lecture vocale**. Une commande initiale, `/initialisation`, déploie ton squelette de coffre à partir de ta note d'introspection intime.
+Le coffre embarque **19 commandes** (des skills Claude Code) qui accompagnent ton quotidien : ouverture de session, clôtures intra-journalières, bilans, création de projets, questionnement, clôture de journée, plus **la liseuse**, qui lit ses réponses à voix haute quand tu l'allumes (`/liseuse-pc`, puis `/liseuse-on` et `/liseuse-off` une fois installée). Une commande initiale, `/initialisation`, déploie ton squelette de coffre à partir de ta note d'introspection intime.
 
-À l'initialisation, un **partenaire IA vocal** t'accueille avec sa voix — **celle que tu auras choisie en les écoutant**. Ta première commande à apprendre est `/vocal-stop` — le silence est ton droit absolu.
+La liseuse s'installe avec le coffre, à `/initialisation`, et reste éteinte. Tape `/liseuse-on` pour que ton partenaire te lise ses réponses, `/liseuse-off` pour le faire taire.
 
-> 🔷 **Chaque fenêtre de terminal porte sa propre voix.** Allumer la lecture ici ne rend pas bavarde la fenêtre d'à côté, et une fenêtre où tu n'as rien tapé reste muette. C'est ce qui permet de tenir deux conversations sans que l'une parle par-dessus l'autre.
 
 ---
 
@@ -38,14 +37,13 @@ Avant de cloner ce coffre, assure-toi d'avoir installé :
 1. **Obsidian** — https://obsidian.md (gratuit, multiplateforme)
 2. **Claude Code** — https://claude.ai/code (CLI officiel Anthropic)
 3. **Git for Windows** — https://git-scm.com. Il installe aussi **Git Bash**, dont les commandes du coffre se servent. Ce n'est pas optionnel.
-4. **Python** — https://www.python.org/downloads/ en cochant **« Add python.exe to PATH »** à l'installation. ⚠️ **Ne pas l'installer depuis le Microsoft Store** : ses paquets vont dans un dossier isolé que le mode vocal ne voit pas toujours.
+4. **Python** — https://www.python.org/downloads/ en cochant **« Add python.exe to PATH »** à l'installation. ⚠️ **Ne pas l'installer depuis le Microsoft Store** : ses paquets vont dans un dossier isolé que la liseuse ne voit pas toujours.
 
 Optionnel mais recommandé pour `/initialisation` avec un fichier .docx :
 - **markitdown** (`pip install --user markitdown`) — conversion .docx → markdown
 
-Optionnel mais recommandé pour l'**expérience vocale** (le partenaire IA te lit ses réponses à voix haute) :
-- **Piper TTS** (`pip install --user piper-tts sounddevice soundfile`) — synthèse vocale **locale, souveraine, gratuite, 100 % hors ligne**. Trois voix françaises : Jessica *(féminine chaleureuse)*, Pierre *(masculine)*, Siwis *(féminine neutre)*. Modèles téléchargés à la demande (~70 Mo chacun).
-- **Edge TTS** (`pip install --user edge-tts`) — **facultatif**, et seulement si le service répond. Voix neuronales Microsoft, gratuites et sans compte, nettement meilleures que Piper. ⚠️ **Mais le texte lu sort de ta machine** : c'est un choix à faire les yeux ouverts, jamais un réglage par défaut.
+Pour la **liseuse** (lecture à voix haute) : Python suffit, le reste s'installe tout seul à `/initialisation` — ou plus tard par `/liseuse-pc`.
+
 
 ---
 
@@ -189,24 +187,16 @@ Il consolide toutes les sessions du jour, alimente les traces long terme, tient 
 | `/markdown <fichier>` | Convertit un document (docx, pdf, pptx, xlsx, html) en note markdown |
 | `/connect-mcp` | Installe un MCP (Firecrawl, Playwright, etc.) sur ta config |
 
-### Lecture vocale — une voix par fenêtre
-
-> 🔷 **Toutes ces commandes n'agissent que sur la fenêtre où tu les tapes.** Retaper la même commande éteint la lecture.
+### Lecture à voix haute — la liseuse
 
 | Commande | Rôle |
 |----------|------|
-| `/vocal-stop` | 🔴 **La première à connaître, avant même d'avoir entendu une voix.** Silence immédiat : coupe la lecture en cours et éteint la fenêtre. |
-| `/vocal` | Allume **ta** voix — celle que tu as retenue à l'écoute. |
-| `/vocal-jessica` | Jessica — féminine chaleureuse. **100 % locale.** |
-| `/vocal-pierre` | Pierre — masculine. **100 % locale** *(même modèle que Jessica)*. |
-| `/vocal-siwis` | Siwis — féminine neutre. **100 % locale** *(second modèle)*. |
-| `/vocal-denise` | Denise — féminine posée. ⚠️ **Réseau** |
-| `/vocal-eloise` | Éloïse — féminine, plus jeune. ⚠️ **Réseau** |
-| `/vocal-vivienne` | Vivienne — féminine, multilingue. ⚠️ **Réseau** |
-| `/vocal-henri` | Henri — masculine. ⚠️ **Réseau** |
-| `/vocal-remy` | Rémy — masculine, multilingue. ⚠️ **Réseau** |
+| `/liseuse-on` | Allume la liseuse et ouvre sa page dans ton navigateur. Voix Vivienne ou Henri. |
+| `/liseuse-off` | L'éteint : plus rien n'est lu, plus rien n'est envoyé. |
+| `/liseuse-pc` | Dit si elle est allumée, et répare l'installation si besoin. |
 
-⚠️ **« Réseau » veut dire que le texte lu part chez Microsoft** pour être transformé en voix. Les cinq voix réseau **ne sont présentes que si le service répondait le jour de l'installation** — sinon elles te disent pourquoi au lieu de rester muettes. Les trois voix locales, elles, marchent toujours.
+⚠️ **Tant que la liseuse est allumée, le texte lu part chez Microsoft** pour être transformé en voix. Avant un sujet confidentiel, tape `/liseuse-off`.
+
 
 ---
 

@@ -363,45 +363,25 @@ Tâches et todos reçus → weekly note active (`YYYY-WXX/YYYY-WXX.md`).
 
 ---
 
-## Lecture vocale — une voix par fenêtre
+## Lecture à voix haute — la liseuse
 
-> 🔴 **Le silence est un droit absolu.** À tout moment, `/vocal-stop` coupe la lecture en cours et éteint la fenêtre. Aucun blocage possible, aucune condition. C'est la première commande à lui apprendre — **avant** qu'il ait entendu une voix.
+Le coffre ne lit rien à voix haute par défaut. La voix passe par **la liseuse** : une petite page, sur ce poste, qui lit les réponses de Claude Code, et qui ne s'allume **que si l'utilisateur le demande**.
 
-**Chaque fenêtre de terminal porte sa propre voix.** Allumer la lecture dans une fenêtre ne rend pas bavarde celle d'à côté, et une fenêtre où rien n'a été tapé reste muette. Retaper une commande `/vocal-*` éteint la fenêtre.
-
-**À l'initialisation, c'est lui qui choisit sa voix en l'écoutant** — on ne la déduit ni de son nom, ni de son prénom, ni de quoi que ce soit d'autre. S'il ne choisit pas, **Jessica** est posée par défaut et on le lui dit.
-
-### Les deux moteurs
-
-| | Ce qu'il apporte | Ce qu'il coûte |
-| --- | --- | --- |
-| **Piper** *(le socle)* | **100 % local, aucun appel réseau.** Rien de ce qu'il écrit ne sort de sa machine | une qualité en dessous d'Edge. C'est le prix de la souveraineté |
-| **Edge** *(facultatif)* | des voix nettement plus naturelles, gratuites, sans compte, aucun modèle à télécharger | ⚠️ **chaque texte lu part chez Microsoft.** Dans un coffre d'introspection, c'est un choix à faire les yeux ouverts — **jamais un réglage par défaut** |
-
-**Voix locales** — Jessica (`/vocal-jessica`, féminine chaleureuse, `fr_FR-upmc-medium` locuteur 0) · Pierre (`/vocal-pierre`, masculine, même modèle locuteur 1) · Siwis (`/vocal-siwis`, féminine neutre, `fr_FR-siwis-medium`).
-
-**Voix réseau** — Denise · Éloïse · Vivienne · Henri · Rémy. 🔴 **Elles ne sont installées que si le service répondait à l'installation.** Le service Microsoft refuse périodiquement les connexions *(erreur 403)* ; dans ce cas rien n'est installé, un marqueur est posé, et les commandes **expliquent pourquoi** au lieu de se taire.
-
-### Kyutai, et pourquoi il n'est pas là
-
-Les voix Kyutai sont les plus expressives, et elles tournent en local — **mais elles exigent un GPU NVIDIA**. Mesuré le 13/10/2026 : **0,28× le temps réel sur une RTX 5080, 3,86× sur CPU seul**, soit quatorze fois plus lent — quatre minutes de calcul pour lire une réponse d'une minute. **Le critère n'est pas la gamme de la machine, c'est CUDA** : ni un processeur rapide ni 32 Go de RAM n'y changent quoi que ce soit.
-
-### Mécanisme technique
-
-Un hook `Stop` dans `.claude/settings.local.json` déclenche **`.claude/hooks/tts_dispatch.py`** après chaque réponse.
-
-🔴 **Ce hook ne change jamais, et c'est volontaire** : `settings.local.json` est **versionné**, et le modifier à chaque bascule de moteur créerait un conflit au premier `git pull`. C'est l'état de la fenêtre qu'on écrit, et il n'est pas suivi par git.
-
-| Fichier | Rôle |
+| Commande | Ce qu'elle fait |
 | --- | --- |
-| `tts_dispatch.py` | résout l'état de la fenêtre appelante et passe la main au bon moteur |
-| `tts_session.py` | l'état par fenêtre : `sessions/<identifiant>.json`. **Fiche absente = fenêtre muette** |
-| `tts_bascule.py` | allumer / basculer / éteindre — **une seule copie pour les dix commandes**, pour qu'elles ne divergent pas |
-| `tts_stop.py` | le silence d'abord, le réglage ensuite. Coupe **les deux moteurs** |
-| `piper_tts.py` · `edge_tts_speak.py` | les moteurs. Ils lisent la voix dans `TTS_SESSION_VOICE` |
-| `tts_voix_defaut` | la voix retenue à l'écoute, au format `moteur:voix`. Ce que `/vocal` rejoue |
+| `/liseuse-on` | allume la liseuse et ouvre sa page dans le navigateur |
+| `/liseuse-off` | l'éteint : plus rien n'est lu, plus rien n'est envoyé |
+| `/liseuse-pc` | dit si elle est allumée, et répare l'installation si besoin |
 
-Les modèles `.onnx` se téléchargent à la demande dans `.claude/hooks/piper/voices/` (~70 Mo chacun). **Rien de tout cet état n'est versionné** — voir `.gitignore`.
+Deux voix au choix dans la page : **Vivienne** (féminine) et **Henri** (masculin). Pause, relecture, vitesse, et réécoute des conversations passées.
+
+🔴 **Tant que la liseuse est allumée, le texte de chaque réponse lue part chez Microsoft** pour devenir une voix. Le dire franchement. Avant un sujet confidentiel : `/liseuse-off`. **Ne jamais l'allumer de toi-même.**
+
+Mécanisme : un crochet de fin de réponse dans `~/.claude/settings.json` (hors du coffre), qui ne fait rien quand la liseuse est éteinte. Le serveur, la page et le cache des voix vivent dans `~/.claude/liseuse/`.
+
+La liseuse est installée par `/initialisation`, **éteinte**. Si elle manque ou ne répond plus, `/liseuse-pc` la répare.
+
+*Depuis la v2.2.0 (18/12/2026) : l'ancien dispositif `/vocal-*` (Piper et Edge, une voix par fenêtre) est retiré du coffre, remplacé par la liseuse.*
 
 ## Infrastructure technique
 

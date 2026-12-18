@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liseuse</title>
+<style>
+:root{
+  --papier:#f7f5f0; --carte:#ffffff; --encre:#1e2026; --doux:#6b6d78; --trait:#e2ded5;
+  --ambre:#e0a325; --ambre-fond:#fff1cf; --sur-ambre:#2a2208; --alerte:#b3261e;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --papier:#14161c; --carte:#1b1e26; --encre:#e8e6e0; --doux:#9a9ca8; --trait:#2c2f39;
+    --ambre:#ffc24a; --ambre-fond:#4a3a12; --sur-ambre:#fff3d6; --alerte:#ff8a80;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%}
+body{background:var(--papier); color:var(--encre);
+  font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:grid; grid-template-rows:auto 1fr auto; height:100vh}
+button{font:inherit; color:inherit; cursor:pointer}
+
+header{display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:12px 18px; border-bottom:1px solid var(--trait); background:var(--carte)}
+header h1{font-size:1.05rem; margin:0; font-weight:700}
+#etat{font-size:.8rem; color:var(--doux)}
+.reglages{margin-left:auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.segment{display:inline-flex; border:1px solid var(--trait); border-radius:999px; overflow:hidden}
+.segment button{border:0; background:transparent; padding:.3rem .9rem; font-size:.88rem}
+.segment button.actif{background:var(--ambre); color:var(--sur-ambre); font-weight:600}
+label.auto{display:flex; align-items:center; gap:8px; font-size:.88rem; cursor:pointer}
+label.auto input{width:18px; height:18px; accent-color:var(--ambre)}
+
+.corps{display:grid; grid-template-columns:minmax(220px,300px) minmax(260px,360px) 1fr; min-height:0}
+@media (max-width:900px){ .corps{grid-template-columns:1fr; overflow:auto} }
+.colonne{overflow:auto; border-right:1px solid var(--trait); min-height:0}
+.colonne h2{font-size:.72rem; letter-spacing:.09em; text-transform:uppercase; color:var(--doux);
+  margin:0; padding:14px 16px 8px; position:sticky; top:0; background:var(--papier)}
+.item{display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--trait);
+  background:transparent; padding:10px 16px}
+.item:hover{background:var(--carte)}
+.item.choisi{background:var(--ambre-fond); color:var(--sur-ambre)}
+.item b{display:block; font-size:.92rem; font-weight:600; line-height:1.35}
+.item span{display:block; font-size:.76rem; color:var(--doux); margin-top:2px}
+.item.choisi span{color:inherit; opacity:.8}
+.item .q{font-style:italic}
+
+main{overflow:auto; padding:24px clamp(18px,4vw,48px); min-height:0}
+main article{max-width:40rem; margin:0 auto; font:400 1.12rem/1.75 Georgia,"Times New Roman",serif}
+main article p{margin:0 0 1.1em}
+.ph{border-radius:5px; padding:.06em .12em; margin:0 -.12em; cursor:pointer;
+  transition:background-color .18s ease}
+.ph:hover{background:var(--carte)}
+.ph.on{background:var(--ambre-fond); color:var(--sur-ambre); box-shadow:0 0 0 2px var(--ambre-fond)}
+.ph.attente{cursor:progress}
+.vide{color:var(--doux); text-align:center; padding:3rem 1rem; font-size:.95rem}
+#quoi{max-width:40rem; margin:0 auto 18px; font-size:.82rem; color:var(--doux)}
+#message{max-width:40rem; margin:0 auto 16px; display:none; border:1px solid var(--ambre);
+  background:var(--ambre-fond); color:var(--sur-ambre); border-radius:10px; padding:.7rem 1rem;
+  font-size:.9rem}
+#message.visible{display:block}
+
+.barre{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+  padding:10px 16px; border-top:1px solid var(--trait); background:var(--carte); position:relative}
+#jauge{position:absolute; top:-1px; left:0; height:2px; width:0; background:var(--ambre)}
+.puce{border:1px solid var(--trait); background:var(--papier); border-radius:999px;
+  padding:.4rem .9rem; font-size:.9rem; min-width:44px; min-height:40px}
+.rond{width:52px; height:52px; border-radius:50%; border:0; background:var(--ambre);
+  color:var(--sur-ambre); font-size:1.25rem}
+.puce:disabled,.rond:disabled{opacity:.45; cursor:default}
+.fleche{font-size:1.35rem; line-height:1; padding:.2rem .8rem}
+.refaire{border-color:var(--ambre); color:var(--encre)}
+.refaire[hidden]{display:none}
+select{font:inherit; font-size:.9rem; padding:.35rem .5rem; border-radius:8px;
+  border:1px solid var(--trait); background:var(--papier); color:var(--encre)}
+#parle{font-size:.8rem; color:var(--doux); min-width:9rem; text-align:center}
+
+#eteinte{position:fixed; inset:0; display:none; place-items:center; background:var(--papier); z-index:9;
+  text-align:center; padding:2rem}
+#eteinte.visible{display:grid}
+#eteinte code{background:var(--carte); border:1px solid var(--trait); padding:.15rem .45rem; border-radius:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Liseuse</h1>
+  <span id="etat">connexion…</span>
+  <div class="reglages">
+    <div class="segment" role="group" aria-label="Voix">
+      <button data-voix="vivienne">Vivienne</button>
+      <button data-voix="henri">Henri</button>
+    </div>
+    <label class="auto"><input type="checkbox" id="auto"> Lire chaque nouvelle réponse</label>
+  </div>
+</header>
+
+<div class="corps">
+  <section class="colonne"><h2>Conversations</h2><div id="sessions"></div></section>
+  <section class="colonne"><h2 id="titreReponses">Réponses</h2><div id="reponses"><div class="vide">Choisis une conversation.</div></div></section>
+  <main>
+    <div id="message" role="status"></div>
+    <div id="quoi"></div>
+    <article id="texte"><div class="vide">Rien n’est encore ouvert.<br>Chaque nouvelle réponse de Claude Code arrivera ici.</div></article>
+  </main>
+</div>
+
+<div class="barre">
+  <div id="jauge"></div>
+  <button class="puce" id="recul" title="Reculer de dix secondes">− 10 s</button>
+  <button class="puce fleche" id="plusAncienne" title="Réponse plus ancienne" aria-label="Réponse plus ancienne">‹</button>
+  <button class="rond" id="jouer" aria-label="Écouter" disabled>▶</button>
+  <button class="puce fleche" id="plusRecente" title="Réponse plus récente" aria-label="Réponse plus récente">›</button>
+  <button class="puce" id="rejouer" title="Relire depuis le début" disabled>↻ Relire</button>
+  <button class="puce refaire" id="refaire" hidden></button>
+  <select id="vitesse" aria-label="Vitesse de lecture"></select>
+  <span id="parle"></span>
+</div>
+
+<div id="eteinte"><div>
+  <h2>La liseuse est éteinte</h2>
+  <p>Pour la rallumer, tape <code>/liseuse-on</code> dans Claude Code.</p>
+</div></div>
+
+<audio id="son" preload="auto"></audio>
+
+<script>
+const son = document.getElementById("son");
+const elTexte = document.getElementById("texte");
+const elQuoi = document.getElementById("quoi");
+const elMessage = document.getElementById("message");
+const elParle = document.getElementById("parle");
+const btJouer = document.getElementById("jouer");
+const btRejouer = document.getElementById("rejouer");
+const caseAuto = document.getElementById("auto");
+const choixVitesse = document.getElementById("vitesse");
+
+let reglages = { voix: "vivienne", auto: true };
+let seq = 0;
+let sessionOuverte = null;
+let courante = null;          // {cle, texte, titre, question, session, n}
+let voixDuSon = null;         // la voix avec laquelle le son en cours a ete demande
+let aEcouter = [];            // reponses arrivees, pas encore lues
+let eteinte = false;
+let pauseVoulue = false;
+let dejaEntier = false;       // le son complet a deja ete redemande pour cette lecture
+let phrases = [];             // [{p, t, texte}] : t = instant ou la voix attaque la phrase
+let spans = [];               // l'element de chaque phrase, dans le meme ordre
+let indice = -1;              // la phrase surlignee
+let minutageComplet = false;
+let positionVoulue = null;    // un saut qui attend que le son soit charge
+let phraseVoulue = null;      // une reprise a une phrase, qui attend le minutage de la voix
+let sonDe = null;             // la reponse dont le son est charge dans le lecteur
+
+function lire(cle){ try { return localStorage.getItem(cle); } catch(e){ return null; } }
+function ecrire(cle, v){ try { localStorage.setItem(cle, v); } catch(e){} }
+
+/* ---------- mise en forme ---------- */
+function ilYA(secondes){
+  const s = Math.max(0, Date.now() / 1000 - secondes);
+  if (s < 60) return "à l’instant";
+  if (s < 3600) return "il y a " + Math.round(s / 60) + " min";
+  if (s < 86400) return "il y a " + Math.round(s / 3600) + " h";
+  return "il y a " + Math.round(s / 86400) + " j";
+}
+function heure(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleString("fr-FR", { weekday:"short", hour:"2-digit", minute:"2-digit" });
+}
+function message(texte){
+  elMessage.textContent = texte || "";
+  elMessage.classList.toggle("visible", !!texte);
+}
+
+async function api(chemin, options){
+  const r = await fetch(chemin, Object.assign({ cache: "no-store" }, options || {}));
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ---------- vitesse ---------- */
+for (const v of [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]){
+  const o = document.createElement("option");
+  o.value = String(v); o.textContent = "× " + String(v).replace(".", ",");
+  choixVitesse.append(o);
+}
+choixVitesse.value = lire("liseuse:vitesse") || "1";
+function poserVitesse(){ son.playbackRate = parseFloat(choixVitesse.value) || 1; son.preservesPitch = true; }
+choixVitesse.addEventListener("change", () => { ecrire("liseuse:vitesse", choixVitesse.value); poserVitesse(); });
+
+/* ---------- voix et lecture automatique ---------- */
+function dessinerReglages(){
+  for (const b of document.querySelectorAll("[data-voix]")){
+    b.classList.toggle("actif", b.dataset.voix === reglages.voix);
+  }
+  caseAuto.checked = reglages.auto;
+  majRefaire();
+}
+async function enregistrer(changement){
+  try { reglages = await api("/api/reglages", { method: "POST",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(changement) }); }
+  catch (e) { Object.assign(reglages, changement); }
+  dessinerReglages();
+}
+for (const b of document.querySelectorAll("[data-voix]")){
+  b.addEventListener("click", () => enregistrer({ voix: b.dataset.voix }));
+}
+caseAuto.addEventListener("change", () => {
+  if (!caseAuto.checked) aEcouter = [];
+  enregistrer({ auto: caseAuto.checked });
+});
+
+/* ---------- les conversations ---------- */
+async function chargerSessions(){
+  let donnees;
+  try { donnees = await api("/api/sessions"); } catch (e) { return; }
+  const zone = document.getElementById("sessions");
+  zone.innerHTML = "";
+  if (!donnees.sessions.length){
+    zone.innerHTML = '<div class="vide">Aucune conversation enregistrée sur ce poste.</div>';
+    return;
+  }
+  for (const s of donnees.sessions){
+    const b = document.createElement("button");
+    b.className = "item" + (sessionOuverte === s.id ? " choisi" : "");
+    const t = document.createElement("b"); t.textContent = s.titre;
+    const m = document.createElement("span"); m.textContent = s.dossier + " · " + ilYA(s.maj);
+    b.append(t, m);
+    b.addEventListener("click", () => ouvrirSession(s.id));
+    zone.append(b);
+  }
+}
+
+async function ouvrirSession(id){
+  sessionOuverte = id;
+  chargerSessions();
+  const zone = document.getElementById("reponses");
+  zone.innerHTML = '<div class="vide">Chargement…</div>';
+  let donnees;
+  try { donnees = await api("/api/session?id=" + encodeURIComponent(id)); }
+  catch (e) { zone.innerHTML = '<div class="vide">Conversation illisible.</div>'; return; }
+  document.getElementById("titreReponses").textContent = donnees.session ? donnees.session.titre : "Réponses";
+  zone.innerHTML = "";
+  if (!donnees.reponses.length){
+    zone.innerHTML = '<div class="vide">Aucune réponse lisible dans cette conversation.</div>';
+    return;
+  }
+  for (const r of donnees.reponses.slice().reverse()){
+    const b = document.createElement("button");
+    const choisi = courante && courante.cle === r.cle;
+    b.className = "item" + (choisi ? " choisi" : "");
+    const q = document.createElement("span"); q.className = "q"; q.textContent = r.question || "";
+    const t = document.createElement("b"); t.textContent = r.texte.slice(0, 120) + (r.texte.length > 120 ? "…" : "");
+    const h = document.createElement("span"); h.textContent = heure(r.t);
+    b.append(q, t, h);
+    b.addEventListener("click", () => {
+      ecouter({ cle: r.cle, texte: r.texte, question: r.question,
+                titre: donnees.session ? donnees.session.titre : "", session: id });
+      for (const x of zone.querySelectorAll(".item")) x.classList.remove("choisi");
+      b.classList.add("choisi");
+    });
+    zone.append(b);
+  }
+}
+
+/* ---------- la lecture ---------- */
+function afficher(reponse){
+  sauverPosition(true);          // d'abord la lecture que l'on quitte
+  courante = reponse;
+  phraseVoulue = null;
+  majFleches();
+  majRefaire();
+  message("");
+  elQuoi.textContent = [reponse.titre, reponse.question].filter(Boolean).join(" — ");
+  elTexte.innerHTML = "";
+  phrases = []; spans = []; indice = -1; minutageComplet = false;
+  for (const bloc of reponse.texte.split(/\n\s*\n/)){
+    if (!bloc.trim()) continue;
+    const p = document.createElement("p"); p.textContent = bloc.trim();
+    elTexte.append(p);
+  }
+  btJouer.disabled = false; btRejouer.disabled = false;
+  chargerMinutage();
+}
+
+/* ---------- suivre la lecture dans le texte ----------
+
+   Le serveur garde l'instant ou Edge prononce chaque mot, et
+   le reporte sur la phrase qui le contient. La page en tire deux gestes :
+   la phrase lue est surlignee, et toucher une phrase reprend la lecture la.
+
+   Pendant que la voix se fabrique, le minutage grandit avec le son : une
+   phrase que la voix n'a pas encore atteinte n'a pas d'instant, et on ne peut
+   pas encore y sauter. La page redemande a chaque battement jusqu'a ce qu'il
+   soit complet. */
+function rendreTexte(){
+  elTexte.innerHTML = "";
+  spans = [];
+  let para = null, dernierP = -1;
+  phrases.forEach((ph, i) => {
+    if (!para || ph.p !== dernierP){
+      para = document.createElement("p");
+      elTexte.append(para);
+      dernierP = ph.p;
+    }
+    const s = document.createElement("span");
+    s.className = "ph";
+    s.textContent = ph.texte;
+    s.addEventListener("click", () => allerA(i));
+    para.append(s, document.createTextNode(" "));
+    spans.push(s);
+  });
+  indice = -1;
+}
+
+let minutageEnCours = false;
+async function chargerMinutage(){
+  if (!courante || minutageEnCours) return;
+  const cle = courante.cle, voix = voixDuSon || reglages.voix;
+  minutageEnCours = true;
+  let d;
+  try { d = await api("/api/minutage?cle=" + encodeURIComponent(cle) + "&voix=" + voix); }
+  catch (e) { return; }
+  finally { minutageEnCours = false; }
+  if (!courante || courante.cle !== cle || !d.phrases.length) return;
+  if (d.phrases.length !== phrases.length){ phrases = d.phrases; rendreTexte(); }
+  else phrases = d.phrases;
+  spans.forEach((s, i) => s.classList.toggle("attente", phrases[i].t === null));
+  minutageComplet = d.complet;
+  appliquerPhraseVoulue();
+  marquer(true);
+}
+
+function marquer(forcer){
+  const t = son.currentTime;
+  let i = indice;
+  if (forcer || i < 0 || !phrases[i] || phrases[i].t > t) i = -1;
+  while (i + 1 < phrases.length && phrases[i + 1].t !== null && phrases[i + 1].t <= t) i++;
+  if (!son.src || (son.paused && t === 0 && !son.ended)) i = -1;
+  if (i === indice) return;
+  if (indice >= 0 && spans[indice]) spans[indice].classList.remove("on");
+  indice = i;
+  if (i < 0 || !spans[i]) return;
+  const el = spans[i];
+  el.classList.add("on");
+  const cadre = el.closest("main").getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (r.top < cadre.top + 60 || r.bottom > cadre.bottom - 60){
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+}
+function boucle(){ marquer(false); if (!son.paused) requestAnimationFrame(boucle); }
+
+/* Sauter dans un son qui arrive en flux ne marche pas : le serveur l'envoie au
+   fil de la fabrication, sans longueur connue, et le navigateur ne peut pas
+   s'y deplacer. On redemande donc le meme son ENTIER -- servi depuis le cache,
+   avec les requetes partielles -- et on s'y place des qu'il est charge. */
+function allerA(i){
+  const ph = phrases[i];
+  if (!ph || !courante) return;
+  if (ph.t === null){
+    message("Ce passage n’est pas encore prêt : la voix est en train de le fabriquer. Réessaie dans un instant.");
+    return;
+  }
+  message("");
+  if (son.src && dejaEntier && !son.error && son.readyState > 0){
+    son.currentTime = ph.t; marquer(true);
+    if (son.paused) lancer();
+    return;
+  }
+  positionVoulue = ph.t;
+  chargerSon(voixDuSon || reglages.voix, true);
+}
+
+/* ---------- refaire cette lecture avec l'autre voix ----------
+
+   Choisir une voix vaut pour les reponses suivantes ; ce
+   qu'on ecoute continue avec la voix qui le lisait. Le bouton propose alors
+   de REFAIRE la lecture en cours avec la nouvelle voix, sans perdre l'endroit.
+
+   On repart de la PHRASE en cours, pas de la seconde : les deux voix ne
+   prononcent pas la meme phrase au meme instant. Le son de la nouvelle voix
+   doit etre fabrique en entier avant qu'on puisse s'y placer -- quelques
+   secondes, la premiere fois seulement : il reste ensuite dans le cache. */
+const btRefaire = document.getElementById("refaire");
+function nomDeVoix(v){ return v === "henri" ? "Henri" : "Vivienne"; }
+
+function majRefaire(){
+  const utile = !!(courante && son.src && sonDe === courante.cle
+                   && voixDuSon && voixDuSon !== reglages.voix);
+  btRefaire.hidden = !utile;
+  if (utile) btRefaire.textContent = "Refaire avec " + nomDeVoix(reglages.voix) + ", ici";
+  btRefaire.title = utile ? "Refaire cette lecture avec " + nomDeVoix(reglages.voix)
+                           + ", à partir de la phrase en cours" : "";
+}
+
+btRefaire.addEventListener("click", () => {
+  if (!courante) return;
+  const ici = son.ended ? -1 : indice;
+  jouerDepuisLeDebut(true);
+  if (ici > 0) phraseVoulue = ici;
+  message(ici > 0 ? nomDeVoix(voixDuSon) + " reprend à la phrase en cours dès que sa voix est prête : "
+                    + "quelques secondes, davantage pour une longue réponse." : "");
+});
+
+function chargerSon(voix, entier){
+  sonDe = courante.cle;
+  voixDuSon = voix;
+  setTimeout(majRefaire, 0);
+  dejaEntier = !!entier;
+  son.src = "/api/audio?cle=" + encodeURIComponent(courante.cle) + "&voix=" + voix
+          + (entier ? "&entier=1" : "");
+  elParle.textContent = "La voix se prépare…";
+  lancer();
+}
+
+function jouerDepuisLeDebut(entier){
+  if (!courante) return;
+  positionVoulue = null;
+  // Une autre voix : ses phrases ne tombent pas aux memes instants.
+  if (voixDuSon !== reglages.voix) minutageComplet = false;
+  chargerSon(reglages.voix, entier);
+  if (!minutageComplet) setTimeout(chargerMinutage, 300);
+}
+
+/* ---------- reprendre la ou on s'etait arrete ----------
+
+   La position est retenue PAR REPONSE : la cle est
+   l'empreinte du texte, si bien que revenir a une reponse reprend dans CE
+   texte, et pas a 4 min 20 dans un autre.
+
+   On retient l'instant ET la phrase. L'instant ne vaut que pour la voix qui
+   lisait : Henri et Vivienne n'attaquent pas la meme phrase a la meme
+   seconde. Si la voix a change entre-temps, on reprend a la phrase, des que
+   le minutage de la nouvelle voix est connu.
+
+   La reprise ne vaut que pour une reponse que l'on ROUVRE -- liste ou
+   fleches. Une reponse qui arrive se lit depuis le debut : elle est neuve. */
+const PREFIXE_POSITION = "liseuse:pos:";
+const JOURS_DE_POSITION = 14;      // comme le cache des voix : au-dela, le son n'existe plus
+let dernierEcrit = 0;
+
+function lirePosition(cle){
+  try {
+    const p = JSON.parse(lire(PREFIXE_POSITION + cle) || "null");
+    return p && p.t >= 2 ? p : null;
+  } catch (e) { return null; }
+}
+function effacerPosition(cle){ try { localStorage.removeItem(PREFIXE_POSITION + cle); } catch (e) {} }
+
+function sauverPosition(force){
+  // Pendant un chargement, le lecteur est a zero : ecrire maintenant
+  // effacerait la position que l'on est justement en train de rejoindre.
+  if (!courante || !son.src || sonDe !== courante.cle) return;
+  if (positionVoulue !== null || phraseVoulue !== null || son.readyState === 0) return;
+  if (son.ended) return effacerPosition(courante.cle);
+  if (son.currentTime < 2) return;
+  const maintenant = Date.now();
+  if (!force && maintenant - dernierEcrit < 1000) return;
+  dernierEcrit = maintenant;
+  ecrire(PREFIXE_POSITION + courante.cle, JSON.stringify(
+    { t: son.currentTime, i: indice, voix: voixDuSon, d: maintenant }));
+}
+
+function purgerPositions(){
+  try {
+    const limite = Date.now() - JOURS_DE_POSITION * 86400000;
+    for (const k of Object.keys(localStorage)){
+      if (!k.startsWith(PREFIXE_POSITION)) continue;
+      let p = null;
+      try { p = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      if (!p || !(p.d > limite)) localStorage.removeItem(k);
+    }
+  } catch (e) {}
+}
+
+function appliquerPhraseVoulue(){
+  if (phraseVoulue === null || !minutageComplet || son.readyState === 0) return;
+  const ph = phrases[phraseVoulue];
+  phraseVoulue = null;
+  if (ph && ph.t !== null){ son.currentTime = ph.t; marquer(true); }
+}
+
+function duree(sec){
+  const t = Math.round(sec);
+  return t < 60 ? t + " s" : Math.floor(t / 60) + " min " + String(t % 60).padStart(2, "0");
+}
+
+/* Ouvrir une reponse pour l'ecouter : depuis le debut, ou la ou on l'avait laissee. */
+function ecouter(reponse){
+  afficher(reponse);
+  const p = lirePosition(reponse.cle);
+  if (!p) return jouerDepuisLeDebut();
+  // Le son entier, parce qu'on va s'y deplacer (cf. allerA).
+  jouerDepuisLeDebut(true);
+  if (p.voix === voixDuSon) positionVoulue = p.t;
+  else if (p.i >= 0) phraseVoulue = p.i;
+  message("Reprise là où tu t’étais arrêté (" + duree(p.t) + "). Touche ↻ Relire pour repartir du début.");
+}
+
+/* ---------- passer d'une reponse a l'autre ----------
+
+   Les fleches parcourent les reponses de TOUTES les
+   conversations, rangees par date : la gauche remonte vers les plus
+   anciennes, la droite redescend vers les plus recentes. On se repere par
+   IDENTITE -- la cle du texte -- et jamais par rang : une reponse qui arrive
+   pendant l'ecoute entre en tete de liste et decale tout le reste. */
+const btAncienne = document.getElementById("plusAncienne");
+const btRecente = document.getElementById("plusRecente");
+
+async function lireFil(){
+  try { return (await api("/api/fil")).reponses; } catch (e) { return null; }
+}
+
+function rangDans(fil){
+  if (!courante) return -1;
+  const k = fil.findIndex(r => r.cle === courante.cle);
+  if (k >= 0) return k;
+  // Une reponse arrivee par le crochet peut differer d'un blanc de celle que
+  // garde la conversation : si c'est la derniere de sa fenetre, c'est elle.
+  const k2 = fil.findIndex(r => r.session === courante.session);
+  return k2 === 0 ? 0 : -1;
+}
+
+async function naviguer(sens){        // +1 : plus ancienne, -1 : plus recente
+  const fil = await lireFil();
+  if (!fil || !fil.length) return;
+  const k = rangDans(fil);
+  const cible = k < 0 ? (sens > 0 ? fil[0] : null) : fil[k + sens];
+  if (!cible){
+    message(sens > 0 ? "C’est la plus ancienne réponse gardée ici."
+                     : "C’est la réponse la plus récente.");
+    return;
+  }
+  ecouter({ cle: cible.cle, texte: cible.texte, question: cible.question,
+            titre: cible.titre, session: cible.session });
+  ouvrirSession(cible.session);
+}
+
+async function majFleches(){
+  const fil = await lireFil();
+  if (!fil) return;
+  const k = rangDans(fil);
+  btAncienne.disabled = !fil.length || (k >= 0 && k >= fil.length - 1);
+  btRecente.disabled = k <= 0;
+}
+
+btAncienne.addEventListener("click", () => naviguer(1));
+btRecente.addEventListener("click", () => naviguer(-1));
+
+function lancer(){
+  pauseVoulue = false;
+  poserVitesse();
+  const essai = son.play();
+  if (essai && essai.catch){
+    essai.catch((e) => {
+      if (e && e.name === "NotAllowedError"){
+        elParle.textContent = "";
+        message("Le navigateur attend un premier geste : touche ▶ une fois, et les réponses suivantes partiront seules.");
+      }
+    });
+  }
+}
+
+btJouer.addEventListener("click", () => {
+  if (!courante) return;
+  message("");
+  if (!son.src || voixDuSon !== reglages.voix && son.currentTime < 0.5) return jouerDepuisLeDebut();
+  if (son.paused){ lancer(); } else { pauseVoulue = true; son.pause(); }
+});
+btRejouer.addEventListener("click", () => {
+  if (!courante) return;
+  // Une autre voix a ete choisie depuis : on refait la lecture avec elle.
+  effacerPosition(courante.cle);
+  message("");
+  if (voixDuSon !== reglages.voix || son.error || !dejaEntier) return jouerDepuisLeDebut();
+  son.currentTime = 0; marquer(true); lancer();
+});
+document.getElementById("recul").addEventListener("click", () => {
+  son.currentTime = Math.max(0, son.currentTime - 10);
+  marquer(true);
+});
+
+son.addEventListener("loadedmetadata", () => {
+  poserVitesse();
+  if (positionVoulue !== null){
+    son.currentTime = positionVoulue;
+    positionVoulue = null;
+  }
+  if (phraseVoulue !== null){ minutageComplet = false; chargerMinutage(); }
+  marquer(true);
+});
+son.addEventListener("play", () => requestAnimationFrame(boucle));
+son.addEventListener("playing", () => { btJouer.textContent = "❚❚";
+  if (elMessage.textContent.includes("dès que sa voix est prête")) message(""); elParle.textContent = "Lecture · " + (voixDuSon === "henri" ? "Henri" : "Vivienne"); });
+son.addEventListener("pause", () => {
+  btJouer.textContent = "▶"; if (!son.ended) elParle.textContent = "En pause";
+  sauverPosition(true);
+});
+son.addEventListener("ended", () => {
+  btJouer.textContent = "▶"; elParle.textContent = "Terminé";
+  if (courante) effacerPosition(courante.cle);
+  if (indice >= 0 && spans[indice]) spans[indice].classList.remove("on");
+  indice = -1;
+  if (aEcouter.length) setTimeout(suivante, 400);
+});
+son.addEventListener("timeupdate", () => {
+  const d = isFinite(son.duration) && son.duration > 0 ? son.duration : null;
+  let connu = d;
+  if (!connu && son.buffered.length) connu = son.buffered.end(son.buffered.length - 1);
+  document.getElementById("jauge").style.width = connu ? (100 * son.currentTime / connu) + "%" : "0";
+  sauverPosition(false);
+});
+son.addEventListener("error", async () => {
+  if (!courante || !son.src) return;
+  // Un navigateur qui refuse un son en flux -- Safari peut l'exiger complet --
+  // recoit une seconde chance : le meme son, servi entier.
+  if (!dejaEntier && son.error && son.error.code !== 1){
+    return chargerSon(voixDuSon || reglages.voix, true);
+  }
+  elParle.textContent = "";
+  let motif = "";
+  try { motif = (await api("/api/echec?cle=" + encodeURIComponent(courante.cle))).message; } catch (e) {}
+  message("Cette réponse n’a pas pu être lue à voix haute. " + (motif || "Vérifie la connexion internet, puis touche ↻ Relire."));
+});
+
+/* ---------- les reponses qui arrivent ---------- */
+function auRepos(){
+  if (!son.paused) return false;
+  if (!courante || son.ended || son.error) return true;
+  return !pauseVoulue && son.currentTime < 0.5;
+}
+
+function suivante(){
+  if (!reglages.auto || !aEcouter.length || !auRepos()) return;
+  const a = aEcouter.shift();
+  afficher({ cle: a.cle, texte: a.texte, titre: a.titre, question: "", session: a.session });
+  jouerDepuisLeDebut();
+  if (sessionOuverte === a.session) ouvrirSession(a.session);
+}
+
+let enCours = false;
+async function battement(){
+  if (enCours) return;
+  enCours = true;
+  try {
+    const d = await api("/api/nouvelles?depuis=" + seq);
+    if (eteinte){ eteinte = false; document.getElementById("eteinte").classList.remove("visible"); chargerSessions(); }
+    document.getElementById("etat").textContent = "allumée · sur ce poste seulement";
+    if (d.arrivees.length){
+      seq = d.seq;
+      if (reglages.auto) aEcouter = aEcouter.concat(d.arrivees);
+      else {
+        const a = d.arrivees[d.arrivees.length - 1];
+        message("Nouvelle réponse dans « " + a.titre + " ». Ouvre la conversation pour l’écouter.");
+      }
+      chargerSessions();
+      majFleches();
+    }
+    // A chaque battement, et pas seulement a l'arrivee : une reponse mise en
+    // file pendant une pause doit partir des que le lecteur est libre.
+    if (aEcouter.length) suivante();
+    if (courante && !minutageComplet && son.src) chargerMinutage();
+  } catch (e) {
+    eteinte = true;
+    document.getElementById("eteinte").classList.add("visible");
+  } finally { enCours = false; }
+}
+
+/* L'horloge vit dans un Worker : Chrome et Safari brident les minuteries d'une
+   page cachee -- recouverte par le terminal, par exemple -- jusqu'a un reveil
+   par minute. Celles d'un Worker y echappent. */
+let horloge = null;
+try {
+  const code = "setInterval(()=>postMessage(0),1500);";
+  horloge = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+  horloge.onmessage = battement;
+} catch (e) { setInterval(battement, 1500); }
+
+(async function demarrer(){
+  try {
+    const e = await api("/api/etat");
+    reglages = { voix: e.voix, auto: e.auto };
+    seq = e.seq;       // seules les reponses qui arrivent APRES l'ouverture sont lues d'office
+  } catch (err) {
+    eteinte = true;
+    document.getElementById("eteinte").classList.add("visible");
+  }
+  dessinerReglages();
+  chargerSessions();
+  purgerPositions();
+  majFleches();
+  setInterval(chargerSessions, 30000);
+})();
+</script>
+</body>
+</html>

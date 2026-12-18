@@ -19,17 +19,5 @@
       "Bash(python:*)",
       "Bash(pip:*)"
     ]
-  },
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python .claude/hooks/tts_dispatch.py"
-          }
-        ]
-      }
-    ]
   }
 }

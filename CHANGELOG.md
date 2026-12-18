@@ -9,6 +9,21 @@ Convention SemVer allégée : `vMAJOR.MINOR.PATCH`
 
 ---
 
+## v2.2.0 — 2026-12-18 — branche `windows`
+
+**La voix du coffre passe par la liseuse, installée d'office et éteinte.**
+
+L'ancien dispositif vocal — dix commandes `/vocal-*`, deux moteurs (Piper en local, Edge en réseau), une voix par fenêtre — est retiré. Il est remplacé par **la liseuse** : une page, sur ton poste, qui lit les réponses de Claude Code, avec pause, relecture, vitesse, deux voix (Vivienne et Henri) et la réécoute des conversations passées.
+
+- **`/liseuse-pc`** *(nouvelle commande)* — installe la liseuse, dit si elle est allumée, et la répare si besoin. Elle crée pour ton poste **`/liseuse-on`** et **`/liseuse-off`**, qui ne sont pas versionnées : elles portent le chemin de ton Python.
+- **`/initialisation`** — l'étape 2b *(choisir sa voix parmi Jessica, Pierre et Siwis)* disparaît ; l'étape 7b **installe la liseuse sans l'allumer**. Si l'installation échoue, l'initialisation continue, et le rapport te renvoie vers `/liseuse-pc`.
+- 🔴 **Tant que la liseuse est allumée, le texte lu part chez Microsoft** pour devenir une voix. Elle est donc **éteinte par défaut**, et rien ne l'allume à ta place. Avant un sujet confidentiel : `/liseuse-off`.
+- Retirés : `.claude/hooks/` en entier (Piper, Edge, les scripts par fenêtre) et le hook `Stop` de `.claude/settings.local.json`. Le crochet de la liseuse vit dans `~/.claude/settings.json`, hors du coffre.
+
+> **Si ton coffre a déjà la voix `/vocal-*`** : le `git pull` retire les commandes et les scripts. Les modèles Piper déjà téléchargés (`.claude/hooks/piper/voices/*.onnx`, ~70 Mo chacun) ne sont pas suivis par git et restent sur le disque : tu peux supprimer le dossier `.claude/hooks/`. Puis tape `/liseuse-pc`.
+
+---
+
 ## v2.1.1 — 2026-10-20 — branche `windows`
 
 **Tes notes ne peuvent plus partir dans un dépôt, même par maladresse. Et le `.env` que la doctrine promettait d'exclure l'est enfin.**

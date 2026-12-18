@@ -49,35 +49,6 @@ Récupère la réponse. Nettoie-la (retire les caractères problématiques pour 
 
 Note aussi la version « nom de dossier » compatible : `<NOM_COFFRE_DOSSIER>` (identique si déjà propre, sinon adapté).
 
-### Étape 2b — Choisir la voix
-
-Le coffre peut te lire ses réponses à voix haute. **La voix, c'est toi qui la choisis** — on ne la devine pas à partir de ton prénom.
-
-Poser la question, une fois :
-
-> Ton partenaire peut te parler. Trois voix sont installées avec le coffre, toutes les trois **sur ta machine** — rien de ce qu'elles lisent ne sort de chez toi :
->
-> - **Jessica** — voix féminine
-> - **Pierre** — voix masculine
-> - **Siwis** — voix féminine, plus neutre
->
-> Laquelle veux-tu pour commencer ? Tu pourras changer à tout moment avec `/vocal-jessica`, `/vocal-pierre` ou `/vocal-siwis`, et couper avec `/vocal-stop`.
-
-Noter la réponse comme `<VOIX_DEFAUT>` ∈ `{jessica, pierre, siwis}`.
-
-**S'il ne choisit pas, ou s'il dit « peu importe »** : prendre `siwis`, et le dire — *« je mets Siwis, tu changeras quand tu voudras »*. Ne jamais déduire un choix de son nom, de son prénom ou de quoi que ce soit d'autre : une voix attribuée d'office se trompe tôt ou tard, et sur quelque chose qui ne se discute pas.
-
-**D'autres voix existent**, et elles ne sont pas installées par défaut parce qu'elles ne se valent pas sur un point précis :
-
-| | Ce qu'elle apporte | Ce qu'elle coûte |
-|---|---|---|
-| Les voix **Edge** | plus naturelles, et gratuites | **chaque texte lu part chez Microsoft** pour être synthétisé. Dans un coffre d'introspection, c'est un choix à faire les yeux ouverts, pas un réglage |
-| Les voix **Kyutai** | les plus expressives, et elles tournent en local | lourdes à faire tourner — il faut une machine taillée pour, et la lecture se fait attendre |
-
-Si le sujet vient, le dire ainsi et ne rien installer sans qu'il l'ait demandé.
-
-Cette variable sera utilisée à l'étape 7b pour configurer Piper.
-
 ### Étape 3 — Lecture (et conversion si nécessaire)
 
 - **`.md` / `.txt`** : lecture directe avec le tool Read
@@ -280,46 +251,24 @@ Utiliser Edit sur ces fichiers pour renseigner le chemin exact `1 ALIGNEMENT/Pha
 
 **c) `.obsidian/plugins/calendar/data.json`** — remplacer `"weeklyNoteFolder": ""` par `"weeklyNoteFolder": "1 ALIGNEMENT/Phases de vie/1 <NOM_PHASE>"`
 
-### Étape 7b — Activation du mode vocal
+### Étape 7b — Installer la liseuse, sans l'allumer
 
-Avant d'émettre le rapport final, préparer le mode vocal Piper avec la voix `<VOIX_DEFAUT>` **que le bateleur a choisie** à l'étape 2b.
-
-**1. Installer les dépendances Python** (silencieux si déjà présentes) :
+La liseuse fait partie du coffre : elle s'installe à chaque initialisation. **Elle reste éteinte** — c'est le bateleur qui l'allume, quand il le veut, avec `/liseuse-on`.
 
 ```bash
-pip install --user --quiet piper-tts sounddevice 2>&1 | tail -3
+python ".claude/skills/liseuse-pc/post_install.py" "$(pwd)" liseuse-pc
 ```
 
-**2. Télécharger le modèle si absent** (~63 MB — mutualisé jessica/pierre, un seul modèle UPMC couvre les deux voix) :
+Le script installe la voix (`edge-tts`), pose le serveur dans `~/.claude/liseuse/`, crée les commandes `/liseuse-on` et `/liseuse-off` pour ce poste, et branche le crochet de fin de réponse dans `~/.claude/settings.json` — avec une copie de secours de ce fichier. Ce crochet ne fait rien tant que la liseuse est éteinte.
 
-```bash
-if [ ! -f ".claude/hooks/piper/voices/fr_FR-upmc-medium.onnx" ]; then
-  echo "Préparation de la voix pour le premier cri (~63 MB, ~1 min)..."
-  python .claude/hooks/download_voice.py <VOIX_DEFAUT>
-fi
-```
+- **Ne pas dérouler le test que le script propose à la fin** : il sera proposé au bateleur dans le rapport, pas pendant l'initialisation.
+- **Si le script échoue** (Python absent, `pip` introuvable, hors ligne, service de voix qui répond 403) : **ne pas bloquer**. Continuer, et remplacer dans le rapport le bloc liseuse par : « La liseuse n'a pas pu s'installer — tape `/liseuse-pc` pour la réparer. »
 
-**3. Activer les flags Piper avec la voix choisie** :
-
-```bash
-touch .claude/hooks/tts_enabled
-printf "<VOIX_DEFAUT>" > .claude/hooks/tts_piper_voice
-```
-
-Remplacer `<VOIX_DEFAUT>` par la valeur exacte (`jessica` ou `pierre`).
-
-**Si l'installation échoue** (Python absent, `pip` introuvable, hors ligne) : ne pas bloquer, continuer sans mode vocal.
-
-> 🔴 **Deux pièges Windows, et tous deux échouent en silence.**
->
-> - **`python3` n'existe pas sur Windows.** L'installeur de python.org pose `python.exe` et `py.exe`, jamais `python3.exe` — et Windows fournit à la place un stub qui **ouvre le Microsoft Store**. C'est pour ça que le coffre écrit `python` partout. Si `python` ne répond pas, essayer **`py -m pip`**, qui passe par le lanceur officiel.
-> - **Python installé depuis le Microsoft Store écrit ses paquets dans un dossier isolé** que le hook ne voit pas toujours. Si `pip install` réussit mais que la voix reste muette, c'est la piste : réinstaller depuis **python.org** en cochant **« Add python.exe to PATH »**. Ajouter dans le rapport une ligne « Mode vocal indisponible — installe piper-tts pour l'expérience complète ».
-
-**Si le téléchargement du modèle échoue** : idem, continuer sans mode vocal, mentionner dans le rapport.
+> 🔴 **`python3` n'existe pas sur Windows.** L'installeur de python.org pose `python.exe` et `py.exe`, jamais `python3.exe` — et Windows fournit à la place un stub qui **ouvre le Microsoft Store**. Si `python` ne répond pas, essayer **`py`**.
 
 ### Étape 8 — Rapport de fin + proposition de renommage du dossier
 
-Émettre exactement ce message (adapter les chemins, `<NOM_COFFRE_DOSSIER>`, et le bloc vocal selon l'état de Piper) :
+Émettre exactement ce message (adapter les chemins, `<NOM_COFFRE_DOSSIER>`, et le bloc liseuse selon le résultat de l'étape 7b) :
 
 ```
 ✓ Coffre initialisé.
@@ -340,10 +289,11 @@ Remplacer `<VOIX_DEFAUT>` par la valeur exacte (`jessica` ou `pierre`).
 
 Ton coffre est prêt.
 
-Mode vocal activé — voix <NOM_VOIX_HUMAIN> (Piper local, souverain).
-Tape /vocal-stop pour l'arrêter à tout moment, ou /vocal-jessica /
-/vocal-pierre / /vocal-siwis pour changer de voix. C'est ta première
-commande à connaître.
+Ton partenaire peut aussi te lire ses réponses à voix haute.
+La liseuse est installée, et éteinte. Ferme puis rouvre Claude Code,
+puis tape /liseuse-on pour l'allumer, /liseuse-off pour l'éteindre.
+Tant qu'elle est allumée, le texte lu part chez Microsoft pour devenir
+une voix : éteins-la avant un sujet confidentiel.
 
 ═══════════════════════════════════════════════════════════
 
@@ -467,9 +417,8 @@ Le tutoiement est institué. Je te répondrai juste, sans te complaire.
 4. **Idempotence stricte** — si un fichier cible existe déjà, arrêter net et signaler, jamais écraser
 5. **Dates système** — toujours via commande Bash `date`, jamais inférer
 6. **Nom et durée de phase** — reprendre exactement ce que le bateleur a saisi (nettoyage minimal pour compatibilité dossier). 🔴 **La durée vient de lui, jamais d'un défaut** : s'il ne la donne pas, écrire `[durée à fixer]` et le lui dire. *Corrigé le 17/10/2026 — le gabarit imposait « 6 semaines par défaut » alors que la question annonçait « 2 à 12 semaines ».*
-7. **Aucun log intermédiaire** — n'écrire aucun fichier autre que les 7 cibles + les 3 configs Obsidian
+7. **Aucun log intermédiaire** — n'écrire aucun fichier autre que les 7 cibles + les 3 configs Obsidian, **plus ce que pose l'installation de la liseuse** (étape 7b)
 8. **Présentation IA routée par tempérament** — la version affichée (SYMBOLIQUE / ÉQUILIBRÉ / FACTUEL) est choisie automatiquement selon les 4 signaux de l'étape 4b. Aucune question au bateleur pour ce choix, aucun affichage du tempérament détecté.
 9. **Silence après la présentation** — rien n'est affiché après le premier cri du partenaire IA. Pas de « À demain », pas de « À bientôt », pas de rappel /hello. La présentation se pose et se tait.
 10. **Salutation temporelle** — « Bonjour » avant 18h, « Bonsoir » à partir de 18h. Détection via Bash `date +%H`, jamais inférer.
-11. **La voix est choisie par le bateleur** — à l'étape 2b, les trois voix lui sont présentées et il désigne la sienne. **Ne jamais la déduire de son nom ni de son prénom.** S'il ne choisit pas, prendre `siwis` et le dire. Cette voix sert au premier cri parlé, et il peut changer à tout moment via `/vocal-*`.
-12. **`<NOM_VOIX_HUMAIN>` dans le rapport** — substituer par le nom capitalisé de la voix : `jessica` → « Jessica », `pierre` → « Pierre », `siwis` → « Siwis ». Utilisé dans la ligne « Mode vocal activé — voix ___ » du rapport.
+11. **La liseuse est installée, jamais allumée** — l'initialisation la pose (étape 7b) ; seul le bateleur l'allume, avec `/liseuse-on`.
