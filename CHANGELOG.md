@@ -9,6 +9,18 @@ Convention SemVer allégée : `vMAJOR.MINOR.PATCH`
 
 ---
 
+## v2.3.0 — 2026-12-21 — branche `macos`
+
+**Ton coffre arrive avec la voix dans les deux sens : tu dictes, et ton partenaire te lit ses réponses.**
+
+- **`.claude/settings.local.json`** — la dictée de Claude Code est activée par défaut, en français : un appui sur la barre d'espace pour dicter, un second pour envoyer (`"voice": {"enabled": true, "mode": "tap"}`, `"language": "french"`). Une application de dictée à part n'est plus nécessaire. La dictée exige une connexion avec un compte Claude, pas une clé API.
+- **`/initialisation`** — l'étape 7b **allume la liseuse** après l'avoir installée, et le rapport de fin explique les deux gestes. La v2.2.0 la laissait éteinte ; l'avertissement sur le texte qui part chez Microsoft est désormais donné de vive voix pendant l'accompagnement. Le bateleur l'éteint avec `/liseuse-off`.
+- **`AGENTS.md`** et **`README.md`** — décrivent les deux gestes, et le premier réflexe quand la dictée ne répond pas : le micro dans les réglages du système.
+
+> **Si ton coffre est déjà initialisé** : rien ne change chez toi. Ton coffre n'est plus relié à ce dépôt, et `/initialisation` ne se rejoue pas.
+
+---
+
 ## v2.2.0 — 2026-12-18 — branche `macos`
 
 **Une fois initialisé, ton coffre n'a plus de lien avec le dépôt modèle.**

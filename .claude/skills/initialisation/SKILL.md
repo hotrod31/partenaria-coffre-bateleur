@@ -251,15 +251,23 @@ Utiliser Edit sur ces fichiers pour renseigner le chemin exact `1 ALIGNEMENT/Pha
 
 **c) `.obsidian/plugins/calendar/data.json`** — remplacer `"weeklyNoteFolder": ""` par `"weeklyNoteFolder": "1 ALIGNEMENT/Phases de vie/1 <NOM_PHASE>"`
 
-### Étape 7b — Installer la liseuse, sans l'allumer
+### Étape 7b — Installer la liseuse, et l'allumer
 
-La liseuse fait partie du coffre : elle s'installe à chaque initialisation. **Elle reste éteinte** — c'est le bateleur qui l'allume, quand il le veut, avec `/liseuse-on`.
+La liseuse fait partie du coffre : elle s'installe à chaque initialisation, **et elle s'allume dans la foulée**, pour que le bateleur entende son partenaire dès la première session. *(Arbitrage de Rodrigue du 21/12/2026 : l'avertissement — le texte lu part chez Microsoft — est donné de vive voix pendant l'accompagnement, avant l'initialisation.)* Le bateleur l'éteint quand il le veut, avec `/liseuse-off`.
 
 ```bash
 python3 ".claude/skills/liseuse-mac/post_install.py" "$(pwd)" liseuse-mac
 ```
 
-Le script installe la voix (`edge-tts`), pose le serveur dans `~/.claude/liseuse/`, crée les commandes `/liseuse-on` et `/liseuse-off` pour ce poste, et branche le crochet de fin de réponse dans `~/.claude/settings.json` — avec une copie de secours de ce fichier. Ce crochet ne fait rien tant que la liseuse est éteinte.
+Si l'installation a réussi, allumer la liseuse :
+
+```bash
+python3 ~/.claude/liseuse/liseuse.py on
+```
+
+La page de la liseuse s'ouvre dans le navigateur. Le crochet de fin de réponse ne se charge qu'au prochain démarrage de Claude Code : la lecture commence après la réouverture demandée dans le rapport.
+
+Le script installe la voix (`edge-tts`), pose le serveur dans `~/.claude/liseuse/`, crée les commandes `/liseuse-on` et `/liseuse-off` pour ce poste, et branche le crochet de fin de réponse dans `~/.claude/settings.json` — avec une copie de secours de ce fichier. Ce crochet ne fait rien quand la liseuse est éteinte.
 
 - **Ne pas dérouler le test que le script propose à la fin** : il sera proposé au bateleur dans le rapport, pas pendant l'initialisation.
 - **Si le script échoue** (pas de Python 3, hors ligne, Homebrew qui refuse avec « externally-managed-environment », service de voix qui répond 403) : **ne pas bloquer**. Continuer, et remplacer dans le rapport le bloc liseuse par : « La liseuse n'a pas pu s'installer — tape `/liseuse-mac` pour la réparer. »
@@ -317,9 +325,15 @@ fi
 
 Ton coffre est prêt.
 
-Ton partenaire peut aussi te lire ses réponses à voix haute.
-La liseuse est installée, et éteinte. Ferme puis rouvre Claude Code,
-puis tape /liseuse-on pour l'allumer, /liseuse-off pour l'éteindre.
+Ferme puis rouvre Claude Code. Ensuite :
+
+  • Tu peux me parler : appuie une fois sur la barre d'espace,
+    dicte, puis appuie de nouveau pour m'envoyer ta demande.
+  • Je te lis mes réponses à voix haute : la liseuse est allumée,
+    sa page est ouverte dans ton navigateur. Touche ▶ une fois
+    pour qu'elle ait le droit de parler.
+
+Tape /liseuse-off pour éteindre la liseuse, /liseuse-on pour la rallumer.
 Tant qu'elle est allumée, le texte lu part chez Microsoft pour devenir
 une voix : éteins-la avant un sujet confidentiel.
 
@@ -449,5 +463,5 @@ Le tutoiement est institué. Je te répondrai juste, sans te complaire.
 8. **Présentation IA routée par tempérament** — la version affichée (SYMBOLIQUE / ÉQUILIBRÉ / FACTUEL) est choisie automatiquement selon les 4 signaux de l'étape 4b. Aucune question au bateleur pour ce choix, aucun affichage du tempérament détecté.
 9. **Silence après la présentation** — rien n'est affiché après le premier cri du partenaire IA. Pas de « À demain », pas de « À bientôt », pas de rappel /hello. La présentation se pose et se tait.
 10. **Salutation temporelle** — « Bonjour » avant 18h, « Bonsoir » à partir de 18h. Détection via Bash `date +%H`, jamais inférer.
-11. **La liseuse est installée, jamais allumée** — l'initialisation la pose (étape 7b) ; seul le bateleur l'allume, avec `/liseuse-on`.
+11. **La liseuse est installée et allumée** — l'initialisation la pose et l'allume (étape 7b) ; le bateleur l'éteint avec `/liseuse-off`. Si l'installation échoue, rien n'est allumé.
 12. **Le coffre sort détaché** — l'étape 7c retire le lien vers le dépôt modèle, et lui seul ; elle ne supprime jamais `.git` et ne bloque jamais l'initialisation.
