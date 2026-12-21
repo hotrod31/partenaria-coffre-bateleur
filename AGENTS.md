@@ -375,11 +375,13 @@ Le coffre ne lit rien à voix haute par défaut. La voix passe par **la liseuse*
 
 Deux voix au choix dans la page : **Vivienne** (féminine) et **Henri** (masculin). Pause, relecture, vitesse, et réécoute des conversations passées.
 
-🔴 **Tant que la liseuse est allumée, le texte de chaque réponse lue part chez Microsoft** pour devenir une voix. Le dire franchement. Avant un sujet confidentiel : `/liseuse-off`. **Ne jamais l'allumer de toi-même.**
+🔴 **Tant que la liseuse est allumée, le texte de chaque réponse lue part chez Microsoft** pour devenir une voix. Le dire franchement. Avant un sujet confidentiel : `/liseuse-off`. **Ne jamais l'allumer de toi-même**, en dehors de l'étape 7b de `/initialisation`.
 
 Mécanisme : un crochet de fin de réponse dans `~/.claude/settings.json` (hors du coffre), qui ne fait rien quand la liseuse est éteinte. Le serveur, la page et le cache des voix vivent dans `~/.claude/liseuse/`.
 
-La liseuse est installée par `/initialisation`, **éteinte**. Si elle manque ou ne répond plus, `/liseuse-pc` la répare.
+La liseuse est installée **et allumée** par `/initialisation` *(depuis le 21/12/2026)*. Elle s'éteint quand le poste redémarre : `/liseuse-on` la rallume. Si elle manque ou ne répond plus, `/liseuse-pc` la répare.
+
+**La dictée** : dans Claude Code, un appui sur la barre d'espace lance la dictée en français, un second l'envoie. Elle est réglée dans `.claude/settings.local.json` et demande une connexion avec un compte Claude, pas une clé API. Si l'utilisateur dit que la dictée ne marche pas, vérifier d'abord le micro dans les réglages du système, puis taper `/voice`.
 
 *Depuis la v2.2.0 (18/12/2026) : l'ancien dispositif `/vocal-*` (Piper et Edge, une voix par fenêtre) est retiré du coffre, remplacé par la liseuse.*
 

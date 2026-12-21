@@ -25,7 +25,7 @@ Un vault Obsidian structuré selon l'architecture **IAPCRA** — la dualité **I
 
 Le coffre embarque **19 commandes** (des skills Claude Code) qui accompagnent ton quotidien : ouverture de session, clôtures intra-journalières, bilans, création de projets, questionnement, clôture de journée, plus **la liseuse**, qui lit ses réponses à voix haute quand tu l'allumes (`/liseuse-pc`, puis `/liseuse-on` et `/liseuse-off` une fois installée). Une commande initiale, `/initialisation`, déploie ton squelette de coffre à partir de ta note d'introspection intime.
 
-La liseuse s'installe avec le coffre, à `/initialisation`, et reste éteinte. Tape `/liseuse-on` pour que ton partenaire te lise ses réponses, `/liseuse-off` pour le faire taire.
+Ton coffre arrive avec la voix dans les deux sens. **Tu dictes** : dans Claude Code, un appui sur la barre d'espace lance la dictée en français, un second l'envoie. **Ton partenaire te lit ses réponses** : la liseuse s'installe et s'allume à `/initialisation`. Tape `/liseuse-off` pour la faire taire, `/liseuse-on` pour la rallumer.
 
 
 ---
@@ -196,6 +196,8 @@ Il consolide toutes les sessions du jour, alimente les traces long terme, tient 
 | `/liseuse-on` | Allume la liseuse et ouvre sa page dans ton navigateur. Voix Vivienne ou Henri. |
 | `/liseuse-off` | L'éteint : plus rien n'est lu, plus rien n'est envoyé. |
 | `/liseuse-pc` | Dit si elle est allumée, et répare l'installation si besoin. |
+
+La dictée demande d'être connecté à Claude Code avec ton compte Claude, et d'autoriser le micro.
 
 ⚠️ **Tant que la liseuse est allumée, le texte lu part chez Microsoft** pour être transformé en voix. Avant un sujet confidentiel, tape `/liseuse-off`.
 

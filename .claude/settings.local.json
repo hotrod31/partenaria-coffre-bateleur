@@ -18,5 +18,10 @@
       "Bash(python:*)",
       "Bash(pip:*)"
     ]
+  },
+  "language": "french",
+  "voice": {
+    "enabled": true,
+    "mode": "tap"
   }
 }
